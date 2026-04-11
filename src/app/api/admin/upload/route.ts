@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 import { uploadImage } from "@/lib/cloudinary";
 
 // POST /api/admin/upload — sube imagen a Cloudinary, devuelve URL
