@@ -1,0 +1,89 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  category    String
+  // prices almacena { chica?: number, mediana?: number, grande?: number }
+  prices      Json
+  imageUrl    String?
+  available   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Promo {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  // condition almacena { type: "quantity", minQty: number, productId?: string } | { type: "combo" }
+  condition   Json
+  // discount almacena { type: "percent", value: number } | { type: "fixed", value: number }
+  discount    Json
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  customerName    String
+  phone           String
+  // items almacena [{ productId, name, size, qty, unitPrice }]
+  items           Json
+  subtotal        Float
+  discountAmount  Float       @default(0)
+  total           Float
+  deliveryType    DeliveryType
+  address         String?
+  preferredTime   String?
+  paymentMethod   PaymentMethod
+  paymentStatus   PaymentStatus @default(PENDING)
+  orderStatus     OrderStatus   @default(PENDING)
+  // mercadoPago payment id, si aplica
+  mpPaymentId     String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime @default(now())
+}
+
+enum DeliveryType {
+  DELIVERY   // Envío a domicilio
+  PICKUP     // Retiro en local
+}
+
+enum PaymentMethod {
+  MERCADOPAGO
+  CASH        // Efectivo o transferencia
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+enum OrderStatus {
+  PENDING       // Pendiente
+  PREPARING     // En preparación
+  DELIVERED     // Entregado
+  CANCELLED     // Cancelado
+}
