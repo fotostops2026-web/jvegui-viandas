@@ -17,9 +17,6 @@ export default function HomePage() {
             className="w-36 md:w-44 h-auto object-contain mb-6 drop-shadow-lg"
             priority
           />
-          <p className="text-secondary font-semibold text-sm uppercase tracking-widest mb-3">
-            Viandas saludables congeladas
-          </p>
           <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-4">
             Viandas saludables
             <br />
