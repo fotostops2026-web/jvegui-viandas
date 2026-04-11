@@ -25,7 +25,7 @@ export default function ProductGrid() {
     <section id="catalogo" className="py-16 px-4 max-w-6xl mx-auto">
       <div className="text-center mb-10">
         <h2 className="font-heading text-3xl md:text-4xl font-bold text-primary mb-3">
-          Nuestro catálogo
+          Nuestro menú
         </h2>
         <p className="text-gray-500 max-w-lg mx-auto">
           Todo hecho con ingredientes frescos, sin conservantes. Elegí tu tamaño y personalizá tu pedido.
