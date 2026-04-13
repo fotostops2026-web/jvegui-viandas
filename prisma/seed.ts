@@ -45,7 +45,7 @@ async function main() {
     {
       name: "Combo Semanal x5",
       description: "5 viandas para toda la semana. Menú variado, nutritivo y delicioso.",
-      category: "Combos",
+      category: "Packs",
       prices: { unico: 9500 },
       available: true,
     },
