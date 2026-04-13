@@ -27,7 +27,7 @@ export default function Header() {
 
         {/* Nav desktop */}
         <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-gray-600">
-          <a href="#catalogo" className="hover:text-primary transition-colors">Catálogo</a>
+          <a href="#catalogo" className="hover:text-primary transition-colors">Menú</a>
           <a href="#como-funciona" className="hover:text-primary transition-colors">¿Cómo funciona?</a>
           <a href="#contacto" className="hover:text-primary transition-colors">Contacto</a>
         </nav>
@@ -61,7 +61,7 @@ export default function Header() {
       {/* Menú móvil */}
       {menuOpen && (
         <div className="md:hidden bg-cream border-t border-secondary/30 px-4 py-3 flex flex-col gap-3 text-sm font-semibold">
-          <a href="#catalogo" onClick={() => setMenuOpen(false)} className="py-1 hover:text-primary">Catálogo</a>
+          <a href="#catalogo" onClick={() => setMenuOpen(false)} className="py-1 hover:text-primary">Menú</a>
           <a href="#como-funciona" onClick={() => setMenuOpen(false)} className="py-1 hover:text-primary">¿Cómo funciona?</a>
           <a href="#contacto" onClick={() => setMenuOpen(false)} className="py-1 hover:text-primary">Contacto</a>
         </div>

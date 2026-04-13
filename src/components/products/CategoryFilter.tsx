@@ -1,6 +1,6 @@
 "use client";
 
-const CATEGORIES = ["Todos", "Tartas", "Viandas", "Combos"];
+const CATEGORIES = ["Todos", "Tartas", "Viandas", "Packs"];
 
 interface CategoryFilterProps {
   selected: string;

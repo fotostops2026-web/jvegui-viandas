@@ -28,7 +28,7 @@ export default function ProductGrid() {
           Nuestro menú
         </h2>
         <p className="text-gray-500 max-w-lg mx-auto">
-          Todo hecho con ingredientes frescos, sin conservantes. Elegí tu tamaño y personalizá tu pedido.
+          Elegí tu tamaño y personalizá tu pedido.
         </p>
       </div>
 

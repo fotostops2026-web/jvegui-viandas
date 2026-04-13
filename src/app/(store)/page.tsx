@@ -26,8 +26,8 @@ export default function HomePage() {
             Platos que resuelven tus comidas diarias. Envíos a CABA.
           </p>
           <div className="flex items-center justify-center gap-6 mb-8 text-cream/90 text-sm font-semibold">
-            <span>🩺 Nutrición (UBA)</span>
-            <span>👩 Juli Vega</span>
+            <span>🍎 Nutrición UBA</span>
+            <span>👩🏻‍🦱 Juli Vega</span>
           </div>
           <a href="#catalogo" className="btn-accent inline-block text-base px-8 py-3">
             Ver menú →

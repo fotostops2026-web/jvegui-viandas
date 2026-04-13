@@ -11,8 +11,7 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
         <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between gap-6">
           <div>
             <h3 className="font-heading text-xl font-bold mb-2">JVEGUI Viandas Saludables</h3>
-            <p className="text-secondary text-sm">Comida artesanal, nutritiva y deliciosa.</p>
-            <p className="text-secondary text-sm">CABA, Buenos Aires — Argentina</p>
+            <p className="text-secondary text-sm">Comida casera, saludable y rica.</p>
           </div>
           <div>
             <p className="text-sm font-semibold text-secondary mb-2">Contacto</p>
