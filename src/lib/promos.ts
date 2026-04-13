@@ -17,13 +17,7 @@ export function applyPromos(
     const disc = promo.discount;
 
     if (cond.type === "quantity" && cond.minQty) {
-      // Contar items que coinciden con la condición
       const eligibleItems = items.filter((i) => {
-        if (cond.category) {
-          // La categoría se filtra por nombre del item — en producción
-          // conviene que el CartItem incluya la categoría del producto
-          return true; // simplificado: aplica a todos los items
-        }
         if (cond.productId) return i.productId === cond.productId;
         return true;
       });
@@ -34,9 +28,16 @@ export function applyPromos(
         const eligibleSubtotal = eligibleItems.reduce((s, i) => s + i.unitPrice * i.qty, 0);
 
         if (disc.type === "percent") {
+          // Descuento porcentual: ej. 15% off
           discountAmount += (eligibleSubtotal * disc.value) / 100;
         } else if (disc.type === "fixed") {
+          // Descuento monto fijo: ej. $500 menos
           discountAmount += disc.value;
+        } else if (disc.type === "fixed_total") {
+          // Precio total fijo: ej. 7 tartas = $X en total
+          // El descuento es la diferencia entre el subtotal real y el precio fijo
+          const savings = eligibleSubtotal - disc.value;
+          if (savings > 0) discountAmount += savings;
         }
 
         appliedPromos.push(promo.name);

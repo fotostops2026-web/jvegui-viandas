@@ -36,7 +36,7 @@ export interface PromoCondition {
 }
 
 export interface PromoDiscount {
-  type: "percent" | "fixed";
+  type: "percent" | "fixed" | "fixed_total";
   value: number;
 }
 

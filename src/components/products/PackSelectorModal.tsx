@@ -20,11 +20,14 @@ interface Selection {
   qty: number;
 }
 
-// Detecta cuántas unidades incluye el pack leyendo el nombre/descripción
+// Detecta cuántas unidades incluye el pack buscando cualquier número en el nombre
+// Ej: "Pack 7 viandas" → 7, "Pack 14 viandas" → 14
 function detectPackSize(product: Product): number {
-  const text = `${product.name} ${product.description}`;
-  const match = text.match(/\b(14|7)\b/);
+  const match = product.name.match(/\b(\d+)\b/);
   if (match) return parseInt(match[1]);
+  // Si no hay número en el nombre, buscar en descripción
+  const descMatch = product.description.match(/\b(\d+)\b/);
+  if (descMatch) return parseInt(descMatch[1]);
   return 7; // default
 }
 

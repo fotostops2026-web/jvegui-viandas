@@ -17,8 +17,8 @@ export default function PromoForm({ initialData, onSave, onCancel }: PromoFormPr
     (initialData?.condition.type as "quantity" | "combo") ?? "quantity"
   );
   const [minQty, setMinQty] = useState<number>(initialData?.condition.minQty ?? 7);
-  const [discType, setDiscType] = useState<"percent" | "fixed">(
-    (initialData?.discount.type as "percent" | "fixed") ?? "percent"
+  const [discType, setDiscType] = useState<"percent" | "fixed" | "fixed_total">(
+    (initialData?.discount.type as "percent" | "fixed" | "fixed_total") ?? "fixed_total"
   );
   const [discValue, setDiscValue] = useState<number>(initialData?.discount.value ?? 15);
   const [active, setActive] = useState(initialData?.active ?? true);
@@ -111,26 +111,43 @@ export default function PromoForm({ initialData, onSave, onCancel }: PromoFormPr
 
       {/* Descuento */}
       <div className="space-y-3">
-        <label className="label">Descuento</label>
-        <div className="flex gap-3">
-          {(["percent", "fixed"] as const).map((t) => (
-            <label key={t} className={`flex-1 border-2 rounded-xl px-4 py-3 cursor-pointer text-center text-sm font-semibold transition-all
-              ${discType === t ? "border-primary bg-primary/5" : "border-gray-200 hover:border-primary/40"}`}>
-              <input type="radio" name="discType" value={t} checked={discType === t} onChange={() => setDiscType(t)} className="sr-only" />
-              {t === "percent" ? "Porcentaje (%)" : "Monto fijo ($)"}
+        <label className="label">Tipo de precio especial</label>
+        <div className="grid grid-cols-3 gap-2">
+          {([
+            { value: "fixed_total", label: "💰 Precio total fijo", hint: "Ej: 7 tartas = $10.000 en total" },
+            { value: "fixed", label: "➖ Descuento fijo", hint: "Ej: $500 menos" },
+            { value: "percent", label: "% Porcentaje", hint: "Ej: 15% off" },
+          ] as const).map((t) => (
+            <label key={t.value} className={`border-2 rounded-xl px-3 py-3 cursor-pointer text-center text-sm font-semibold transition-all
+              ${discType === t.value ? "border-primary bg-primary/5" : "border-gray-200 hover:border-primary/40"}`}>
+              <input type="radio" name="discType" value={t.value} checked={discType === t.value} onChange={() => setDiscType(t.value)} className="sr-only" />
+              <div>{t.label}</div>
+              <div className="text-xs font-normal text-gray-400 mt-1">{t.hint}</div>
             </label>
           ))}
         </div>
         <div>
-          <label className="label">{discType === "percent" ? "Porcentaje de descuento" : "Monto a descontar ($)"}</label>
-          <input
-            type="number"
-            min={1}
-            value={discValue}
-            onChange={(e) => setDiscValue(Number(e.target.value))}
-            className="input-field w-32"
-          />
-          <span className="ml-2 text-sm text-gray-400">{discType === "percent" ? "%" : "$"}</span>
+          <label className="label">
+            {discType === "fixed_total" ? "Precio total ($)" :
+             discType === "fixed" ? "Monto a descontar ($)" :
+             "Porcentaje de descuento (%)"}
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              type="number"
+              min={1}
+              value={discValue}
+              onChange={(e) => setDiscValue(Number(e.target.value))}
+              className="input-field w-40"
+              placeholder={discType === "percent" ? "15" : "10000"}
+            />
+            <span className="text-sm text-gray-400">{discType === "percent" ? "%" : "$"}</span>
+          </div>
+          {discType === "fixed_total" && (
+            <p className="text-xs text-gray-400 mt-1">
+              Si las tartas suman $12.000 pero el precio especial es $10.000, el descuento es $2.000.
+            </p>
+          )}
         </div>
       </div>
 
