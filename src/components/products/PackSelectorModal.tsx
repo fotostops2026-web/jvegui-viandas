@@ -13,88 +13,151 @@ interface PackSelectorModalProps {
   onClose: () => void;
 }
 
-interface Selection {
-  productId: string;
-  name: string;
-  imageUrl: string | null;
-  qty: number;
-}
-
 // Detecta cuántas unidades incluye el pack buscando cualquier número en el nombre
-// Ej: "Pack 7 viandas" → 7, "Pack 14 viandas" → 14
 function detectPackSize(product: Product): number {
   const match = product.name.match(/\b(\d+)\b/);
   if (match) return parseInt(match[1]);
-  // Si no hay número en el nombre, buscar en descripción
   const descMatch = product.description.match(/\b(\d+)\b/);
   if (descMatch) return parseInt(descMatch[1]);
-  return 7; // default
+  return 7;
 }
+
+// Detecta la categoría de productos que incluye el pack
+function detectCategory(product: Product): "Tartas" | "Viandas" {
+  const text = (product.name + " " + product.description).toLowerCase();
+  if (text.includes("tarta")) return "Tartas";
+  return "Viandas";
+}
+
+// Tamaños disponibles para tartas
+const TARTA_SIZES: { key: ProductSize; label: string }[] = [
+  { key: "chica", label: "Chica" },
+  { key: "grande", label: "Grande" },
+];
+
+// Selección para viandas: qty simple
+type ViandaSelections = Record<string, number>; // productId → qty
+
+// Selección para tartas: por tamaño
+type TartaSelections = Record<string, Partial<Record<ProductSize, number>>>; // productId → { chica?: n, grande?: n }
 
 export default function PackSelectorModal({ pack, onClose }: PackSelectorModalProps) {
   const { addItem, openCart } = useCart();
-  const [viandas, setViandas] = useState<Product[]>([]);
-  const [selections, setSelections] = useState<Record<string, Selection>>({});
-  const packSize = detectPackSize(pack);
-  const packPrice = (pack.prices as Record<string, number>).unico ?? Object.values(pack.prices as Record<string, number>)[0] ?? 0;
+  const [products, setProducts] = useState<Product[]>([]);
+  const [viandaSelections, setViandaSelections] = useState<ViandaSelections>({});
+  const [tartaSelections, setTartaSelections] = useState<TartaSelections>({});
 
-  const totalSelected = Object.values(selections).reduce((sum, s) => sum + s.qty, 0);
+  const packSize = detectPackSize(pack);
+  const packCategory = detectCategory(pack);
+  const packPrice =
+    (pack.prices as Record<string, number>).unico ??
+    Object.values(pack.prices as Record<string, number>)[0] ??
+    0;
+
+  // Totales
+  const totalSelected =
+    packCategory === "Viandas"
+      ? Object.values(viandaSelections).reduce((s, q) => s + q, 0)
+      : Object.values(tartaSelections).reduce(
+          (s, sizes) => s + Object.values(sizes).reduce((a, b) => a + (b ?? 0), 0),
+          0
+        );
   const remaining = packSize - totalSelected;
 
   useEffect(() => {
-    fetch("/api/products?category=Viandas")
+    fetch(`/api/products?category=${packCategory}`)
       .then((r) => r.json())
-      .then(setViandas)
+      .then(setProducts)
       .catch(() => {});
-  }, []);
+  }, [packCategory]);
 
-  const increment = (product: Product) => {
+  // ── Viandas ──
+  const incVianda = (id: string) => {
     if (remaining <= 0) return;
-    setSelections((prev) => ({
-      ...prev,
-      [product.id]: {
-        productId: product.id,
-        name: product.name,
-        imageUrl: product.imageUrl,
-        qty: (prev[product.id]?.qty ?? 0) + 1,
-      },
-    }));
+    setViandaSelections((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + 1 }));
   };
-
-  const decrement = (product: Product) => {
-    const current = selections[product.id]?.qty ?? 0;
-    if (current <= 0) return;
-    setSelections((prev) => {
-      const updated = { ...prev };
-      if (current === 1) delete updated[product.id];
-      else updated[product.id] = { ...updated[product.id], qty: current - 1 };
-      return updated;
+  const decVianda = (id: string) => {
+    const cur = viandaSelections[id] ?? 0;
+    if (cur <= 0) return;
+    setViandaSelections((prev) => {
+      const next = { ...prev };
+      if (cur === 1) delete next[id];
+      else next[id] = cur - 1;
+      return next;
     });
   };
 
+  // ── Tartas ──
+  const incTarta = (id: string, size: ProductSize) => {
+    if (remaining <= 0) return;
+    setTartaSelections((prev) => ({
+      ...prev,
+      [id]: { ...prev[id], [size]: (prev[id]?.[size] ?? 0) + 1 },
+    }));
+  };
+  const decTarta = (id: string, size: ProductSize) => {
+    const cur = tartaSelections[id]?.[size] ?? 0;
+    if (cur <= 0) return;
+    setTartaSelections((prev) => {
+      const sizes = { ...prev[id], [size]: cur - 1 };
+      if (sizes[size] === 0) delete sizes[size];
+      const next = { ...prev };
+      if (Object.keys(sizes).length === 0) delete next[id];
+      else next[id] = sizes;
+      return next;
+    });
+  };
+
+  // ── Confirmar ──
   const handleConfirm = () => {
     if (totalSelected < packSize) {
-      toast.error(`Elegí ${remaining} vianda${remaining !== 1 ? "s" : ""} más`);
+      toast.error(`Elegí ${remaining} ${packCategory === "Tartas" ? "tarta" : "vianda"}${remaining !== 1 ? "s" : ""} más`);
       return;
     }
 
-    // Agregar el pack como un item con nombre descriptivo
-    const selectedNames = Object.values(selections)
-      .map((s) => `${s.name} x${s.qty}`)
-      .join(", ");
+    if (packCategory === "Viandas") {
+      const selectedNames = Object.entries(viandaSelections)
+        .map(([id, qty]) => {
+          const p = products.find((x) => x.id === id);
+          return p ? `${p.name} x${qty}` : "";
+        })
+        .filter(Boolean)
+        .join(", ");
 
-    addItem({
-      productId: pack.id,
-      name: `${pack.name} (${selectedNames})`,
-      size: "unico" as ProductSize,
-      qty: 1,
-      unitPrice: packPrice,
-    });
+      addItem({
+        productId: pack.id,
+        name: `${pack.name} (${selectedNames})`,
+        size: "unico" as ProductSize,
+        qty: 1,
+        unitPrice: packPrice,
+      });
+    } else {
+      // Tartas: un ítem por combinación producto+tamaño
+      const parts: string[] = [];
+      for (const [id, sizes] of Object.entries(tartaSelections)) {
+        const p = products.find((x) => x.id === id);
+        if (!p) continue;
+        for (const [size, qty] of Object.entries(sizes) as [ProductSize, number][]) {
+          if (!qty) continue;
+          parts.push(`${p.name} ${size} x${qty}`);
+        }
+      }
+
+      addItem({
+        productId: pack.id,
+        name: `${pack.name} (${parts.join(", ")})`,
+        size: "unico" as ProductSize,
+        qty: 1,
+        unitPrice: packPrice,
+      });
+    }
 
     toast.success(`Pack agregado: ${pack.name}`);
     openCart();
     onClose();
   };
+
+  const itemLabel = packCategory === "Tartas" ? "tarta" : "vianda";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -108,7 +171,7 @@ export default function PackSelectorModal({ pack, onClose }: PackSelectorModalPr
           <div>
             <h2 className="font-heading text-xl font-bold text-primary">{pack.name}</h2>
             <p className="text-sm text-gray-500">
-              Elegí {packSize} viandas — {totalSelected}/{packSize} seleccionadas
+              Elegí {packSize} {itemLabel}s — {totalSelected}/{packSize} seleccionadas
             </p>
           </div>
           <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-full transition-colors">
@@ -121,26 +184,30 @@ export default function PackSelectorModal({ pack, onClose }: PackSelectorModalPr
           <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
             <div
               className="h-full bg-primary transition-all duration-300 rounded-full"
-              style={{ width: `${(totalSelected / packSize) * 100}%` }}
+              style={{ width: `${Math.min((totalSelected / packSize) * 100, 100)}%` }}
             />
           </div>
           {remaining > 0 ? (
-            <p className="text-xs text-gray-400 mt-1">Faltan {remaining} vianda{remaining !== 1 ? "s" : ""}</p>
+            <p className="text-xs text-gray-400 mt-1">
+              Faltan {remaining} {itemLabel}{remaining !== 1 ? "s" : ""}
+            </p>
           ) : (
-            <p className="text-xs text-green-600 font-semibold mt-1">¡Listo! Ya elegiste todas tus viandas</p>
+            <p className="text-xs text-green-600 font-semibold mt-1">
+              ¡Listo! Ya elegiste todas tus {itemLabel}s
+            </p>
           )}
         </div>
 
-        {/* Lista de viandas */}
+        {/* Lista de productos */}
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
-          {viandas.length === 0 ? (
-            <p className="text-center text-gray-400 py-8">Cargando viandas...</p>
-          ) : (
-            viandas.map((v) => {
-              const qty = selections[v.id]?.qty ?? 0;
+          {products.length === 0 ? (
+            <p className="text-center text-gray-400 py-8">Cargando {itemLabel}s...</p>
+          ) : packCategory === "Viandas" ? (
+            // ── Vista viandas ──
+            products.map((v) => {
+              const qty = viandaSelections[v.id] ?? 0;
               return (
                 <div key={v.id} className="flex items-center gap-3 p-3 rounded-xl border border-gray-100 hover:border-secondary transition-colors">
-                  {/* Imagen */}
                   <div className="relative w-14 h-14 rounded-lg overflow-hidden bg-secondary/10 shrink-0">
                     {v.imageUrl ? (
                       <Image src={v.imageUrl} alt={v.name} fill className="object-contain p-1" />
@@ -148,32 +215,65 @@ export default function PackSelectorModal({ pack, onClose }: PackSelectorModalPr
                       <div className="flex items-center justify-center h-full text-2xl">🥗</div>
                     )}
                   </div>
-
-                  {/* Nombre */}
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-sm text-gray-800 truncate">{v.name}</p>
                     <p className="text-xs text-gray-400 line-clamp-1">{v.description}</p>
                   </div>
-
-                  {/* Contador */}
                   <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      onClick={() => decrement(v)}
-                      disabled={qty === 0}
-                      className="w-7 h-7 rounded-full border-2 border-gray-200 flex items-center justify-center
-                        hover:border-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                    >
+                    <button onClick={() => decVianda(v.id)} disabled={qty === 0}
+                      className="w-7 h-7 rounded-full border-2 border-gray-200 flex items-center justify-center hover:border-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
                       <FiMinus className="w-3 h-3" />
                     </button>
                     <span className="w-6 text-center font-bold text-sm">{qty}</span>
-                    <button
-                      onClick={() => increment(v)}
-                      disabled={remaining <= 0}
-                      className="w-7 h-7 rounded-full border-2 border-gray-200 flex items-center justify-center
-                        hover:border-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                    >
+                    <button onClick={() => incVianda(v.id)} disabled={remaining <= 0}
+                      className="w-7 h-7 rounded-full border-2 border-gray-200 flex items-center justify-center hover:border-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
                       <FiPlus className="w-3 h-3" />
                     </button>
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            // ── Vista tartas con tamaños ──
+            products.map((v) => {
+              // Solo mostrar tamaños que el producto tiene precio
+              const availableSizes = TARTA_SIZES.filter(
+                (s) => (v.prices as Record<string, number>)[s.key] !== undefined
+              );
+              return (
+                <div key={v.id} className="p-3 rounded-xl border border-gray-100 hover:border-secondary transition-colors">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-secondary/10 shrink-0">
+                      {v.imageUrl ? (
+                        <Image src={v.imageUrl} alt={v.name} fill className="object-contain p-1" />
+                      ) : (
+                        <div className="flex items-center justify-center h-full text-xl">🥧</div>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-sm text-gray-800">{v.name}</p>
+                      <p className="text-xs text-gray-400 line-clamp-1">{v.description}</p>
+                    </div>
+                  </div>
+                  {/* Selectores por tamaño */}
+                  <div className="flex gap-3 flex-wrap">
+                    {availableSizes.map(({ key, label }) => {
+                      const qty = tartaSelections[v.id]?.[key] ?? 0;
+                      return (
+                        <div key={key} className="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
+                          <span className="text-xs font-semibold text-gray-600 w-12">{label}</span>
+                          <button onClick={() => decTarta(v.id, key)} disabled={qty === 0}
+                            className="w-6 h-6 rounded-full border-2 border-gray-200 flex items-center justify-center hover:border-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                            <FiMinus className="w-3 h-3" />
+                          </button>
+                          <span className="w-5 text-center font-bold text-sm">{qty}</span>
+                          <button onClick={() => incTarta(v.id, key)} disabled={remaining <= 0}
+                            className="w-6 h-6 rounded-full border-2 border-gray-200 flex items-center justify-center hover:border-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                            <FiPlus className="w-3 h-3" />
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               );
@@ -193,7 +293,7 @@ export default function PackSelectorModal({ pack, onClose }: PackSelectorModalPr
             className="btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {totalSelected < packSize
-              ? `Elegí ${remaining} más`
+              ? `Elegí ${remaining} ${itemLabel}${remaining !== 1 ? "s" : ""} más`
               : "Agregar al pedido →"}
           </button>
         </div>
