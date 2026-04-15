@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import Image from "next/image";
 import { FiUpload } from "react-icons/fi";
 
-const CATEGORIES = ["Tartas", "Viandas", "Packs", "Otro"];
+const CATEGORIES = ["Tartas", "Viandas", "Packs", "Extras", "Otro"];
 
 interface ProductFormProps {
   initialData: Product | null;
