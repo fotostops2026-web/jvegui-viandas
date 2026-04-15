@@ -71,8 +71,9 @@ enum DeliveryType {
 }
 
 enum PaymentMethod {
-  MERCADOPAGO
-  CASH        // Efectivo o transferencia
+  MERCADOPAGO  // legacy
+  CASH         // Efectivo (solo retiro)
+  TRANSFER     // Transferencia bancaria
 }
 
 enum PaymentStatus {

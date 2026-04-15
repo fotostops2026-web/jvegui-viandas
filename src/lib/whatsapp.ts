@@ -47,9 +47,11 @@ export function buildWhatsAppMessage(
   }
 
   lines.push("");
-  lines.push(
-    `💳 *Pago:* ${formData.paymentMethod === "MERCADOPAGO" ? "MercadoPago" : "Efectivo / Transferencia"}`
-  );
+  const payLabel =
+    formData.paymentMethod === "TRANSFER"
+      ? "Transferencia (alias: jvegui)"
+      : "Efectivo";
+  lines.push(`💳 *Pago:* ${payLabel}`);
 
   return lines.join("\n");
 }

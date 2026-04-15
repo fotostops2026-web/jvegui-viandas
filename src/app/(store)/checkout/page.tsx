@@ -1,11 +1,11 @@
 "use client";
 
 import { useCart } from "@/context/CartContext";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { applyPromos, formatPrice } from "@/lib/promos";
 import { buildWhatsAppMessage, openWhatsApp } from "@/lib/whatsapp";
 import { CheckoutFormData, Promo } from "@/types";
-import { FiArrowLeft } from "react-icons/fi";
+import { FiArrowLeft, FiUpload, FiCheckCircle } from "react-icons/fi";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
@@ -24,6 +24,9 @@ export default function CheckoutPage() {
   const router = useRouter();
   const [promos, setPromos] = useState<Promo[]>([]);
   const [loading, setLoading] = useState(false);
+  const [comprobanteUrl, setComprobanteUrl] = useState<string | null>(null);
+  const [uploadingImg, setUploadingImg] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState<CheckoutFormData>({
     customerName: "",
@@ -31,7 +34,7 @@ export default function CheckoutPage() {
     deliveryType: "DELIVERY",
     address: "",
     preferredTime: HORARIOS[0],
-    paymentMethod: "CASH",
+    paymentMethod: "TRANSFER",
   });
 
   useEffect(() => {
@@ -47,7 +50,39 @@ export default function CheckoutPage() {
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
+
+    // Si cambia a DELIVERY y tenía Efectivo, forzar a Transferencia
+    if (name === "deliveryType" && value === "DELIVERY" && form.paymentMethod === "CASH") {
+      setForm((f) => ({ ...f, deliveryType: "DELIVERY", paymentMethod: "TRANSFER" }));
+      return;
+    }
+
     setForm((f) => ({ ...f, [name]: value }));
+  };
+
+  const handleComprobanteChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingImg(true);
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result as string;
+      try {
+        const res = await fetch("/api/admin/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ base64 }),
+        });
+        const data = await res.json();
+        setComprobanteUrl(data.url);
+        toast.success("Comprobante adjuntado ✓");
+      } catch {
+        toast.error("Error al subir el comprobante");
+      } finally {
+        setUploadingImg(false);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -71,7 +106,7 @@ export default function CheckoutPage() {
     setLoading(true);
 
     try {
-      // 1. Crear el pedido en la base de datos
+      // Crear el pedido en la base de datos
       const orderRes = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -92,32 +127,16 @@ export default function CheckoutPage() {
       if (!orderRes.ok) throw new Error("Error al registrar el pedido");
       const order = await orderRes.json();
 
-      // 2. Si eligió MercadoPago, redirigir al checkout de MP
-      if (form.paymentMethod === "MERCADOPAGO") {
-        const prefRes = await fetch("/api/mercadopago/create-preference", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            items,
-            customerName: form.customerName,
-            phone: form.phone,
-            orderId: order.id,
-          }),
-        });
+      // Construir mensaje WhatsApp
+      let message = buildWhatsAppMessage(form, items, subtotal, discountAmount, total, appliedPromos);
 
-        if (!prefRes.ok) throw new Error("Error al iniciar MercadoPago");
-        const { checkoutUrl } = await prefRes.json();
-
-        clearCart();
-        window.location.href = checkoutUrl;
-        return;
+      // Si adjuntó comprobante, agregar el link
+      if (comprobanteUrl && form.paymentMethod === "TRANSFER") {
+        message += `\n\n🧾 *Comprobante:* ${comprobanteUrl}`;
       }
 
-      // 3. Para Efectivo/Transferencia: enviar mensaje por WhatsApp
-      const message = buildWhatsAppMessage(form, items, subtotal, discountAmount, total, appliedPromos);
       clearCart();
       openWhatsApp(message);
-
       router.push(`/checkout/success?orderId=${order.id}`);
     } catch (err) {
       console.error(err);
@@ -147,9 +166,10 @@ export default function CheckoutPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Formulario */}
         <form onSubmit={handleSubmit} className="space-y-5">
+
+          {/* Datos personales */}
           <div className="card p-6 space-y-4">
             <h2 className="font-heading text-xl font-bold text-primary">Tus datos</h2>
-
             <div>
               <label className="label">Nombre completo *</label>
               <input
@@ -161,7 +181,6 @@ export default function CheckoutPage() {
                 required
               />
             </div>
-
             <div>
               <label className="label">Teléfono (WhatsApp) *</label>
               <input
@@ -175,9 +194,9 @@ export default function CheckoutPage() {
             </div>
           </div>
 
+          {/* Entrega */}
           <div className="card p-6 space-y-4">
             <h2 className="font-heading text-xl font-bold text-primary">Entrega</h2>
-
             <div className="flex gap-3">
               {[
                 { value: "DELIVERY", label: "🚚 Envío a domicilio" },
@@ -228,42 +247,92 @@ export default function CheckoutPage() {
             </div>
           </div>
 
+          {/* Método de pago */}
           <div className="card p-6 space-y-4">
             <h2 className="font-heading text-xl font-bold text-primary">Método de pago</h2>
+
             <div className="flex gap-3">
-              {[
-                { value: "MERCADOPAGO", label: "💳 MercadoPago" },
-                { value: "CASH", label: "💵 Efectivo / Transferencia" },
-              ].map((opt) => (
-                <label
-                  key={opt.value}
-                  className={`flex-1 border-2 rounded-xl px-4 py-3 cursor-pointer text-center text-sm font-semibold transition-all
-                    ${form.paymentMethod === opt.value
-                      ? "border-primary bg-primary/5"
-                      : "border-gray-200 hover:border-primary/40"
-                    }`}
-                >
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    value={opt.value}
-                    checked={form.paymentMethod === opt.value}
-                    onChange={handleChange}
-                    className="sr-only"
-                  />
-                  {opt.label}
+              {/* Transferencia — siempre visible */}
+              <label className={`flex-1 border-2 rounded-xl px-4 py-3 cursor-pointer text-center text-sm font-semibold transition-all
+                ${form.paymentMethod === "TRANSFER"
+                  ? "border-primary bg-primary/5"
+                  : "border-gray-200 hover:border-primary/40"
+                }`}>
+                <input type="radio" name="paymentMethod" value="TRANSFER"
+                  checked={form.paymentMethod === "TRANSFER"} onChange={handleChange} className="sr-only" />
+                💸 Transferencia
+              </label>
+
+              {/* Efectivo — solo para retiro */}
+              {form.deliveryType === "PICKUP" && (
+                <label className={`flex-1 border-2 rounded-xl px-4 py-3 cursor-pointer text-center text-sm font-semibold transition-all
+                  ${form.paymentMethod === "CASH"
+                    ? "border-primary bg-primary/5"
+                    : "border-gray-200 hover:border-primary/40"
+                  }`}>
+                  <input type="radio" name="paymentMethod" value="CASH"
+                    checked={form.paymentMethod === "CASH"} onChange={handleChange} className="sr-only" />
+                  💵 Efectivo
                 </label>
-              ))}
+              )}
             </div>
+
+            {/* Panel de transferencia */}
+            {form.paymentMethod === "TRANSFER" && (
+              <div className="space-y-4">
+                {/* Alias */}
+                <div className="bg-secondary/20 rounded-xl p-4 flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">Alias para transferir</p>
+                    <p className="font-heading text-2xl font-bold text-primary tracking-wider">jvegui</p>
+                  </div>
+                  <span className="text-3xl">🏦</span>
+                </div>
+
+                {/* Upload comprobante */}
+                <div>
+                  <p className="text-sm font-semibold text-gray-700 mb-2">Adjuntá tu comprobante de pago</p>
+                  {comprobanteUrl ? (
+                    <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-xl px-4 py-3">
+                      <FiCheckCircle className="text-green-500 w-5 h-5 shrink-0" />
+                      <p className="text-sm text-green-700 font-semibold">Comprobante adjuntado ✓</p>
+                      <button type="button" onClick={() => { setComprobanteUrl(null); }}
+                        className="ml-auto text-xs text-gray-400 hover:text-gray-600 underline">
+                        Cambiar
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => fileRef.current?.click()}
+                      disabled={uploadingImg}
+                      className="w-full border-2 border-dashed border-primary/30 rounded-xl py-4 flex flex-col items-center gap-2
+                        hover:border-primary/60 hover:bg-primary/5 transition-all text-sm text-gray-500 font-medium"
+                    >
+                      <FiUpload className="w-5 h-5 text-primary" />
+                      {uploadingImg ? "Subiendo..." : "Tocá para adjuntar el comprobante"}
+                    </button>
+                  )}
+                  <input ref={fileRef} type="file" accept="image/*" onChange={handleComprobanteChange} className="hidden" />
+                </div>
+
+                {/* Mensaje */}
+                <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-sm text-amber-800">
+                  Adjuntá ahora el comprobante de pago, luego tu pedido será confirmado por WhatsApp. ¡Gracias!
+                </div>
+              </div>
+            )}
+
+            {/* Panel de efectivo */}
+            {form.paymentMethod === "CASH" && (
+              <div className="bg-secondary/20 rounded-xl px-4 py-3 text-sm text-primary">
+                💵 Abonás en efectivo al momento de retirar el pedido.
+              </div>
+            )}
           </div>
 
           <button type="submit" disabled={loading} className="btn-primary w-full py-3 text-base">
-            {loading
-              ? "Procesando..."
-              : form.paymentMethod === "MERCADOPAGO"
-              ? "Pagar con MercadoPago →"
-              : "Confirmar y enviar por WhatsApp →"
-            }
+            {loading ? "Procesando..." : "Confirmar y enviar por WhatsApp →"}
           </button>
         </form>
 
@@ -302,11 +371,7 @@ export default function CheckoutPage() {
 
           <div className="bg-secondary/20 rounded-2xl p-4 text-sm text-primary">
             <p className="font-semibold mb-1">📱 ¿Cómo funciona?</p>
-            {form.paymentMethod === "CASH" ? (
-              <p>Al confirmar, abrimos WhatsApp con el detalle del pedido para coordinarlo con nosotras.</p>
-            ) : (
-              <p>Al confirmar, te redirigimos a MercadoPago para completar el pago de forma segura.</p>
-            )}
+            <p>Al confirmar, abrimos WhatsApp con el detalle de tu pedido para coordinarlo con nosotras.</p>
           </div>
         </div>
       </div>

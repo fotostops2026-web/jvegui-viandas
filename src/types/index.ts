@@ -50,7 +50,7 @@ export interface Promo {
 }
 
 export type DeliveryType = "DELIVERY" | "PICKUP";
-export type PaymentMethod = "MERCADOPAGO" | "CASH";
+export type PaymentMethod = "MERCADOPAGO" | "CASH" | "TRANSFER";
 export type PaymentStatus = "PENDING" | "PAID" | "FAILED";
 export type OrderStatus = "PENDING" | "PREPARING" | "DELIVERED" | "CANCELLED";
 
