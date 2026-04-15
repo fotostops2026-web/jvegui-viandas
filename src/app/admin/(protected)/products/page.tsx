@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Product, ProductPrices } from "@/types";
 import { formatPrice } from "@/lib/promos";
 import Image from "next/image";
-import { FiPlus, FiEdit2, FiEyeOff, FiEye } from "react-icons/fi";
+import { FiPlus, FiEdit2, FiEyeOff, FiEye, FiTrash2 } from "react-icons/fi";
 import toast from "react-hot-toast";
 import ProductForm from "@/components/admin/ProductForm";
 
@@ -42,6 +42,13 @@ export default function AdminProductsPage() {
       body: JSON.stringify({ available: !product.available }),
     });
     toast.success(product.available ? "Producto archivado" : "Producto activado");
+    fetchAll();
+  };
+
+  const deleteProduct = async (product: Product) => {
+    if (!confirm(`¿Eliminar "${product.name}" permanentemente? Esta acción no se puede deshacer.`)) return;
+    await fetch(`/api/products/${product.id}`, { method: "DELETE" });
+    toast.success("Producto eliminado");
     fetchAll();
   };
 
@@ -126,6 +133,15 @@ export default function AdminProductsPage() {
                       : <><FiEye className="w-3.5 h-3.5" /> Activar</>
                     }
                   </button>
+                  {!product.available && (
+                    <button
+                      onClick={() => deleteProduct(product)}
+                      className="flex items-center justify-center gap-1.5 text-sm border border-red-200 text-red-500 rounded-lg px-3 py-1.5 hover:bg-red-50 transition-colors"
+                      title="Eliminar permanentemente"
+                    >
+                      <FiTrash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

@@ -20,9 +20,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   return NextResponse.json(product);
 }
 
-// DELETE /api/products/:id — archivar (soft delete: available = false)
+// DELETE /api/products/:id — eliminar permanentemente
 export async function DELETE(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await prisma.product.update({ where: { id }, data: { available: false } });
+  await prisma.product.delete({ where: { id } });
   return NextResponse.json({ ok: true });
 }
