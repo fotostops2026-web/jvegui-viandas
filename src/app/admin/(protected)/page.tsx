@@ -161,8 +161,13 @@ export default function AdminOrdersPage() {
                       {formatPrice(order.total)}
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`badge ${order.paymentMethod === "MERCADOPAGO" ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-600"}`}>
-                        {order.paymentMethod === "MERCADOPAGO" ? "MP" : "Efect."}
+                      <span className={`badge ${
+                        order.paymentMethod === "TRANSFER" ? "bg-purple-100 text-purple-700" :
+                        order.paymentMethod === "CASH" ? "bg-gray-100 text-gray-600" :
+                        "bg-blue-100 text-blue-700"
+                      }`}>
+                        {order.paymentMethod === "TRANSFER" ? "Transfer." :
+                         order.paymentMethod === "CASH" ? "Efectivo" : "MP"}
                       </span>
                       <span className={`badge ml-1 ${order.paymentStatus === "PAID" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"}`}>
                         {order.paymentStatus === "PAID" ? "Pagado" : "Pendiente"}
