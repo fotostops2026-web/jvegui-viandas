@@ -45,7 +45,11 @@ export default function ProductGrid() {
       ) : products.length === 0 ? (
         <p className="text-center text-gray-400 py-12">No hay productos en esta categoría</p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className={
+          products.some(p => p.imageUrl)
+            ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+            : "flex flex-col gap-2 max-w-2xl mx-auto"
+        }>
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
