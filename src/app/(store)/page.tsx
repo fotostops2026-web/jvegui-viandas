@@ -27,7 +27,7 @@ export default function HomePage() {
           </p>
           <div className="flex items-center justify-center gap-6 mb-8 text-cream/90 text-sm font-semibold">
             <span>🍎 Nutrición UBA</span>
-            <span>👩🏻‍🦱 Juli Vega</span>
+            <span>👩🏻‍🦱 Julieta Vega</span>
           </div>
           <a href="#catalogo" className="btn-accent inline-block text-base px-8 py-3">
             Ver menú →
