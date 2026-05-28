@@ -4,7 +4,7 @@ import { Product } from "@/types";
 import { useEffect, useState } from "react";
 import ProductCard from "./ProductCard";
 
-const CATEGORIES = ["Viandas", "Tartas", "Packs", "Extras"];
+const CATEGORIES = ["Packs", "Tartas", "Viandas", "Extras"];
 
 export default function ProductGrid() {
   const [products, setProducts] = useState<Product[]>([]);
