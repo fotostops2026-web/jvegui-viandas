@@ -22,8 +22,11 @@ export default function HomePage() {
             <br />
             <span className="text-secondary">tartas y más...</span>
           </h1>
-          <p className="text-cream/80 text-lg mb-4 max-w-xl mx-auto">
+          <p className="text-cream/80 text-lg mb-1 max-w-xl mx-auto">
             Platos que resuelven tus comidas diarias. Envíos a CABA.
+          </p>
+          <p className="text-cream/60 text-sm mb-4 max-w-xl mx-auto">
+            Las comidas son enviadas freezadas.
           </p>
           <div className="flex items-center justify-center gap-6 mb-8 text-cream/90 text-sm font-semibold">
             <span>🍎 Nutrición UBA</span>
