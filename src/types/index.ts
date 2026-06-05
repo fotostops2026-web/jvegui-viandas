@@ -17,6 +17,7 @@ export interface Product {
   prices: ProductPrices;
   imageUrl: string | null;
   available: boolean;
+  sortOrder?: number;
   createdAt: string;
 }
 

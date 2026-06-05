@@ -19,6 +19,7 @@ model Product {
   prices      Json
   imageUrl    String?
   available   Boolean  @default(true)
+  sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }

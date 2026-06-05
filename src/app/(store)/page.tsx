@@ -69,21 +69,6 @@ export default function HomePage() {
       {/* Menú de productos */}
       <ProductGrid />
 
-      {/* Banner promo */}
-      <section className="bg-secondary/30 py-12 px-4 text-center">
-        <div className="max-w-2xl mx-auto">
-          <h2 className="font-heading text-2xl md:text-3xl font-bold text-primary mb-3">
-            🎁 Llevá 7 tartas y pagás menos
-          </h2>
-          <p className="text-gray-600 mb-6">
-            Cuando armás un pedido con 7 o más tartas, aplicamos automáticamente un 15% de descuento.
-            ¡Ideal para la semana!
-          </p>
-          <a href="#catalogo" className="btn-primary inline-block">
-            Armar mi pedido
-          </a>
-        </div>
-      </section>
     </>
   );
 }

@@ -32,8 +32,18 @@ function detectCategory(product: Product): "Tartas" | "Viandas" {
 // Tamaños disponibles para tartas
 const TARTA_SIZES: { key: ProductSize; label: string }[] = [
   { key: "chica", label: "Chica" },
+  { key: "mediana", label: "Mediana" },
   { key: "grande", label: "Grande" },
 ];
+
+// Detecta si el pack fuerza un tamaño específico (ej: "Pack 7 tartas medianas")
+function detectForcedSize(product: Product): ProductSize | null {
+  const text = (product.name + " " + product.description).toLowerCase();
+  if (text.includes("mediana")) return "mediana";
+  if (text.includes("chica")) return "chica";
+  if (text.includes("grande")) return "grande";
+  return null;
+}
 
 // Selección para viandas: qty simple
 type ViandaSelections = Record<string, number>; // productId → qty
@@ -49,6 +59,7 @@ export default function PackSelectorModal({ pack, onClose }: PackSelectorModalPr
 
   const packSize = detectPackSize(pack);
   const packCategory = detectCategory(pack);
+  const forcedSize = packCategory === "Tartas" ? detectForcedSize(pack) : null;
   const packPrice =
     (pack.prices as Record<string, number>).unico ??
     Object.values(pack.prices as Record<string, number>)[0] ??
@@ -257,11 +268,11 @@ export default function PackSelectorModal({ pack, onClose }: PackSelectorModalPr
                   </div>
                   {/* Selectores por tamaño */}
                   <div className="flex gap-3 flex-wrap">
-                    {availableSizes.map(({ key, label }) => {
+                    {availableSizes.filter(s => !forcedSize || s.key === forcedSize).map(({ key, label }) => {
                       const qty = tartaSelections[v.id]?.[key] ?? 0;
                       return (
                         <div key={key} className="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
-                          <span className="text-xs font-semibold text-gray-600 w-12">{label}</span>
+                          {!forcedSize && <span className="text-xs font-semibold text-gray-600 w-12">{label}</span>}
                           <button onClick={() => decTarta(v.id, key)} disabled={qty === 0}
                             className="w-6 h-6 rounded-full border-2 border-gray-200 flex items-center justify-center hover:border-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
                             <FiMinus className="w-3 h-3" />
