@@ -52,7 +52,7 @@ type ViandaSelections = Record<string, number>; // productId → qty
 type TartaSelections = Record<string, Partial<Record<ProductSize, number>>>; // productId → { chica?: n, grande?: n }
 
 export default function PackSelectorModal({ pack, onClose }: PackSelectorModalProps) {
-  const { addItem, openCart } = useCart();
+  const { addItem } = useCart();
   const [products, setProducts] = useState<Product[]>([]);
   const [viandaSelections, setViandaSelections] = useState<ViandaSelections>({});
   const [tartaSelections, setTartaSelections] = useState<TartaSelections>({});
@@ -163,8 +163,7 @@ export default function PackSelectorModal({ pack, onClose }: PackSelectorModalPr
       });
     }
 
-    toast.success(`Pack agregado: ${pack.name}`);
-    openCart();
+    toast.success(`Pack agregado ✓`);
     onClose();
   };
 

@@ -51,12 +51,6 @@ export default function CheckoutPage() {
   ) => {
     const { name, value } = e.target;
 
-    // Si cambia a DELIVERY y tenía Efectivo, forzar a Transferencia
-    if (name === "deliveryType" && value === "DELIVERY" && form.paymentMethod === "CASH") {
-      setForm((f) => ({ ...f, deliveryType: "DELIVERY", paymentMethod: "TRANSFER" }));
-      return;
-    }
-
     setForm((f) => ({ ...f, [name]: value }));
   };
 
@@ -263,18 +257,16 @@ export default function CheckoutPage() {
                 💸 Transferencia
               </label>
 
-              {/* Efectivo — solo para retiro */}
-              {form.deliveryType === "PICKUP" && (
-                <label className={`flex-1 border-2 rounded-xl px-4 py-3 cursor-pointer text-center text-sm font-semibold transition-all
-                  ${form.paymentMethod === "CASH"
-                    ? "border-primary bg-primary/5"
-                    : "border-gray-200 hover:border-primary/40"
-                  }`}>
-                  <input type="radio" name="paymentMethod" value="CASH"
-                    checked={form.paymentMethod === "CASH"} onChange={handleChange} className="sr-only" />
-                  💵 Efectivo
-                </label>
-              )}
+              {/* Efectivo — siempre visible */}
+              <label className={`flex-1 border-2 rounded-xl px-4 py-3 cursor-pointer text-center text-sm font-semibold transition-all
+                ${form.paymentMethod === "CASH"
+                  ? "border-primary bg-primary/5"
+                  : "border-gray-200 hover:border-primary/40"
+                }`}>
+                <input type="radio" name="paymentMethod" value="CASH"
+                  checked={form.paymentMethod === "CASH"} onChange={handleChange} className="sr-only" />
+                💵 Efectivo
+              </label>
             </div>
 
             {/* Panel de transferencia */}

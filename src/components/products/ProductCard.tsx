@@ -14,7 +14,7 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
-  const { addItem, openCart } = useCart();
+  const { addItem } = useCart();
   const sizes = Object.entries(product.prices) as [ProductSize, number][];
   const [selectedSize, setSelectedSize] = useState<ProductSize>(sizes[0]?.[0]);
   const [added, setAdded] = useState(false);
@@ -27,9 +27,8 @@ export default function ProductCard({ product }: ProductCardProps) {
     if (isPack) { setShowPackModal(true); return; }
     addItem({ productId: product.id, name: product.name, size: selectedSize, qty: 1, unitPrice: selectedPrice });
     setAdded(true);
-    toast.success(`${product.name} agregado al pedido`);
+    toast.success(`${product.name} agregado ✓`);
     setTimeout(() => setAdded(false), 1500);
-    openCart();
   };
 
   /* ── Con imagen: tarjeta completa ── */
