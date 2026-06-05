@@ -35,6 +35,7 @@ export default function CheckoutPage() {
     address: "",
     preferredTime: HORARIOS[0],
     paymentMethod: "TRANSFER",
+    notes: "",
   });
 
   useEffect(() => {
@@ -321,6 +322,19 @@ export default function CheckoutPage() {
                 💵 Abonás en efectivo al momento de retirar el pedido.
               </div>
             )}
+          </div>
+
+          {/* Notas */}
+          <div className="card p-6 space-y-2">
+            <h2 className="font-heading text-xl font-bold text-primary">Notas para el pedido</h2>
+            <textarea
+              name="notes"
+              value={form.notes}
+              onChange={handleChange}
+              rows={3}
+              className="input-field resize-none"
+              placeholder="Ej: sin sal, sin cebolla, alergia a los lácteos..."
+            />
           </div>
 
           <button type="submit" disabled={loading} className="btn-primary w-full py-3 text-base">

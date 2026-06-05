@@ -53,6 +53,11 @@ export function buildWhatsAppMessage(
       : "Efectivo";
   lines.push(`💳 *Pago:* ${payLabel}`);
 
+  if (formData.notes?.trim()) {
+    lines.push("");
+    lines.push(`📝 *Notas:* ${formData.notes.trim()}`);
+  }
+
   return lines.join("\n");
 }
 

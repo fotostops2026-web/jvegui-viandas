@@ -80,4 +80,5 @@ export interface CheckoutFormData {
   address: string;
   preferredTime: string;
   paymentMethod: PaymentMethod;
+  notes: string;
 }

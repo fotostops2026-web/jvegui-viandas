@@ -75,13 +75,12 @@ export default function ProductGrid() {
             <button
               key={cat}
               onClick={() => scrollToCategory(cat)}
-              className={`flex items-center gap-1.5 px-5 py-2.5 rounded-full text-sm font-semibold border-2 transition-all duration-200
+              className={`px-5 py-2.5 rounded-full text-sm font-semibold border-2 transition-all duration-200
                 ${active === cat
                   ? "bg-primary text-cream border-primary shadow-md"
                   : "bg-white border-secondary text-gray-600 hover:border-primary hover:text-primary"
                 }`}
             >
-              <span>{CATEGORY_EMOJI[cat] ?? "•"}</span>
               {cat}
             </button>
           ))}
@@ -104,7 +103,6 @@ export default function ProductGrid() {
               <div key={category} id={`cat-${category.toLowerCase()}`}>
                 {/* Título de categoría */}
                 <div className="flex items-center gap-3 mb-4">
-                  <span className="text-xl">{CATEGORY_EMOJI[category] ?? ""}</span>
                   <h3 className="font-heading text-xl font-bold text-primary">{category}</h3>
                   <div className="flex-1 h-px bg-secondary/50" />
                 </div>
