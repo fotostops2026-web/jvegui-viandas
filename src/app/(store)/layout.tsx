@@ -19,9 +19,17 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
               href="https://wa.me/5491140721819"
               target="_blank"
               rel="noreferrer"
-              className="text-cream hover:text-secondary text-sm transition-colors"
+              className="text-cream hover:text-secondary text-sm transition-colors block mb-2"
             >
               📱 +54 9 11 4072-1819
+            </a>
+            <a
+              href="https://instagram.com/jvegui"
+              target="_blank"
+              rel="noreferrer"
+              className="text-cream hover:text-secondary text-sm transition-colors flex items-center gap-1.5"
+            >
+              📸 @jvegui
             </a>
           </div>
         </div>

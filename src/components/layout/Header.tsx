@@ -1,7 +1,7 @@
 "use client";
 
 import { useCart } from "@/context/CartContext";
-import { FiShoppingCart, FiMenu, FiX } from "react-icons/fi";
+import { FiShoppingCart, FiMenu, FiX, FiInstagram } from "react-icons/fi";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -33,6 +33,17 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
+          {/* Instagram */}
+          <a
+            href="https://instagram.com/jvegui"
+            target="_blank"
+            rel="noreferrer"
+            className="p-2 rounded-full hover:bg-secondary/30 transition-colors"
+            aria-label="Instagram"
+          >
+            <FiInstagram className="w-5 h-5 text-primary" />
+          </a>
+
           {/* Botón carrito */}
           <button
             onClick={openCart}
