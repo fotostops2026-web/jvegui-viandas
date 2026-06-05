@@ -333,7 +333,7 @@ export default function CheckoutPage() {
               onChange={handleChange}
               rows={3}
               className="input-field resize-none"
-              placeholder="Ej: sin sal, sin cebolla, alergia a los lácteos..."
+              placeholder="Ej: sin sal"
             />
           </div>
 
