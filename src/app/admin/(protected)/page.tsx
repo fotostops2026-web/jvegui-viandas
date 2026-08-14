@@ -123,7 +123,74 @@ export default function AdminOrdersPage() {
       ) : orders.length === 0 ? (
         <div className="text-center py-12 text-gray-400">No hay pedidos</div>
       ) : (
-        <div className="overflow-x-auto rounded-xl shadow-sm">
+        <>
+        {/* Cards — mobile */}
+        <div className="md:hidden space-y-3">
+          {orders.map((order) => {
+            const items = Array.isArray(order.items) ? order.items : [];
+            return (
+              <div
+                key={order.id}
+                onClick={() => setSelectedOrder(order)}
+                className="bg-white rounded-xl shadow-sm p-4 space-y-2 active:bg-gray-50"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-gray-800">{order.customerName}</p>
+                    <p className="text-gray-400 text-xs">
+                      {format(new Date(order.createdAt), "dd MMM HH:mm", { locale: es })}
+                    </p>
+                  </div>
+                  <span className="font-bold text-primary whitespace-nowrap">
+                    {formatPrice(order.total)}
+                  </span>
+                </div>
+
+                <p className="text-gray-600 text-sm truncate">
+                  {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                  {items.map((i: any) => `${i.name} x${i.qty}`).join(", ")}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="badge bg-gray-100 text-gray-600">
+                    {order.deliveryType === "DELIVERY" ? "Envío" : "Retiro"}
+                  </span>
+                  <span className={`badge ${
+                    order.paymentMethod === "TRANSFER" ? "bg-purple-100 text-purple-700" :
+                    order.paymentMethod === "CASH" ? "bg-gray-100 text-gray-600" :
+                    "bg-blue-100 text-blue-700"
+                  }`}>
+                    {order.paymentMethod === "TRANSFER" ? "Transfer." :
+                     order.paymentMethod === "CASH" ? "Efectivo" : "MP"}
+                  </span>
+                  <span className={`badge ${order.paymentStatus === "PAID" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"}`}>
+                    {order.paymentStatus === "PAID" ? "Pagado" : "Pendiente"}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-1" onClick={(e) => e.stopPropagation()}>
+                  <a href={`https://wa.me/549${order.phone}`} target="_blank" rel="noreferrer"
+                    className="text-primary text-sm hover:underline">
+                    {order.phone}
+                  </a>
+                  <select
+                    value={order.orderStatus}
+                    onChange={(e) => updateStatus(order.id, e.target.value as OrderStatus)}
+                    className={`text-xs font-semibold px-2 py-1 rounded-full border-0 cursor-pointer
+                      ${statusInfo(order.orderStatus).color}`}
+                  >
+                    {ORDER_STATUSES.map((s) => (
+                      <option key={s.value} value={s.value}>{s.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Tabla — desktop */}
+        <div className="hidden md:block overflow-x-auto rounded-xl shadow-sm">
           <table className="w-full bg-white text-sm">
             <thead>
               <tr className="border-b border-gray-100 text-left text-gray-500">
@@ -202,6 +269,7 @@ export default function AdminOrdersPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {selectedOrder && (
