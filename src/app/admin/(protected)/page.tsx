@@ -21,6 +21,7 @@ export default function AdminOrdersPage() {
   const [filterStatus, setFilterStatus] = useState("");
   const [filterFrom, setFilterFrom] = useState("");
   const [filterTo, setFilterTo] = useState("");
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   const fetchOrders = useCallback(async () => {
     setLoading(true);
@@ -140,13 +141,18 @@ export default function AdminOrdersPage() {
               {orders.map((order) => {
                 const items = Array.isArray(order.items) ? order.items : [];
                 return (
-                  <tr key={order.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                  <tr
+                    key={order.id}
+                    onClick={() => setSelectedOrder(order)}
+                    className="border-b border-gray-50 hover:bg-gray-50 transition-colors cursor-pointer"
+                  >
                     <td className="px-4 py-3 text-gray-500 whitespace-nowrap">
                       {format(new Date(order.createdAt), "dd MMM HH:mm", { locale: es })}
                     </td>
                     <td className="px-4 py-3 font-semibold">{order.customerName}</td>
                     <td className="px-4 py-3">
                       <a href={`https://wa.me/549${order.phone}`} target="_blank" rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
                         className="text-primary hover:underline">
                         {order.phone}
                       </a>
@@ -178,7 +184,7 @@ export default function AdminOrdersPage() {
                         {order.deliveryType === "DELIVERY" ? "Envío" : "Retiro"}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                       <select
                         value={order.orderStatus}
                         onChange={(e) => updateStatus(order.id, e.target.value as OrderStatus)}
@@ -195,6 +201,112 @@ export default function AdminOrdersPage() {
               })}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {selectedOrder && (
+        <div
+          className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50"
+          onClick={() => setSelectedOrder(null)}
+        >
+          <div
+            className="bg-white rounded-xl shadow-lg w-full max-w-lg max-h-[85vh] overflow-y-auto p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div>
+                <h2 className="font-heading text-xl font-bold text-gray-800">Detalle del pedido</h2>
+                <p className="text-gray-400 text-xs">
+                  {format(new Date(selectedOrder.createdAt), "dd MMM yyyy HH:mm", { locale: es })}
+                </p>
+              </div>
+              <button
+                onClick={() => setSelectedOrder(null)}
+                className="text-gray-400 hover:text-gray-600 text-xl leading-none"
+                aria-label="Cerrar"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="space-y-4 text-sm">
+              <div>
+                <h3 className="font-semibold text-gray-700 mb-1">Cliente</h3>
+                <p>{selectedOrder.customerName}</p>
+                <a
+                  href={`https://wa.me/549${selectedOrder.phone}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  {selectedOrder.phone}
+                </a>
+              </div>
+
+              <div>
+                <h3 className="font-semibold text-gray-700 mb-1">Entrega</h3>
+                <p>{selectedOrder.deliveryType === "DELIVERY" ? "Envío a domicilio" : "Retiro en local"}</p>
+                {selectedOrder.address && <p className="text-gray-600">{selectedOrder.address}</p>}
+                {selectedOrder.preferredTime && (
+                  <p className="text-gray-600">Horario preferido: {selectedOrder.preferredTime}</p>
+                )}
+              </div>
+
+              <div>
+                <h3 className="font-semibold text-gray-700 mb-1">Productos</h3>
+                <ul className="divide-y divide-gray-100">
+                  {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                  {(Array.isArray(selectedOrder.items) ? selectedOrder.items : []).map((item: any, idx: number) => (
+                    <li key={idx} className="py-2 flex justify-between gap-2">
+                      <span>
+                        {item.name}
+                        {item.size ? ` (${item.size})` : ""} x{item.qty}
+                      </span>
+                      {item.unitPrice != null && (
+                        <span className="text-gray-500 whitespace-nowrap">
+                          {formatPrice(item.unitPrice * item.qty)}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {selectedOrder.notes && (
+                <div>
+                  <h3 className="font-semibold text-gray-700 mb-1">Notas</h3>
+                  <p className="text-gray-600 whitespace-pre-wrap">{selectedOrder.notes}</p>
+                </div>
+              )}
+
+              <div>
+                <h3 className="font-semibold text-gray-700 mb-1">Pago</h3>
+                <p>
+                  {selectedOrder.paymentMethod === "TRANSFER" ? "Transferencia" :
+                   selectedOrder.paymentMethod === "CASH" ? "Efectivo" : "Mercado Pago"}
+                  {" · "}
+                  {selectedOrder.paymentStatus === "PAID" ? "Pagado" : "Pendiente"}
+                </p>
+              </div>
+
+              <div className="border-t border-gray-100 pt-3 space-y-1">
+                <div className="flex justify-between text-gray-600">
+                  <span>Subtotal</span>
+                  <span>{formatPrice(selectedOrder.subtotal)}</span>
+                </div>
+                {selectedOrder.discountAmount > 0 && (
+                  <div className="flex justify-between text-gray-600">
+                    <span>Descuento</span>
+                    <span>-{formatPrice(selectedOrder.discountAmount)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between font-bold text-primary text-base">
+                  <span>Total</span>
+                  <span>{formatPrice(selectedOrder.total)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

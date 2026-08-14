@@ -42,6 +42,7 @@ export async function POST(req: NextRequest) {
     deliveryType,
     address,
     preferredTime,
+    notes,
     paymentMethod,
   } = body;
 
@@ -60,6 +61,7 @@ export async function POST(req: NextRequest) {
       deliveryType,
       address: address || null,
       preferredTime: preferredTime || null,
+      notes: notes || null,
       paymentMethod,
     },
   });

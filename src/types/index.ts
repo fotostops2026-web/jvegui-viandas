@@ -66,6 +66,7 @@ export interface Order {
   deliveryType: DeliveryType;
   address?: string | null;
   preferredTime?: string | null;
+  notes?: string | null;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
   orderStatus: OrderStatus;

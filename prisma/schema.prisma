@@ -49,6 +49,7 @@ model Order {
   deliveryType    DeliveryType
   address         String?
   preferredTime   String?
+  notes           String?
   paymentMethod   PaymentMethod
   paymentStatus   PaymentStatus @default(PENDING)
   orderStatus     OrderStatus   @default(PENDING)

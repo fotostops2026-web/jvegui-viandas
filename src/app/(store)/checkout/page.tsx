@@ -115,6 +115,7 @@ export default function CheckoutPage() {
           deliveryType: form.deliveryType,
           address: form.address || null,
           preferredTime: form.preferredTime || null,
+          notes: form.notes || null,
           paymentMethod: form.paymentMethod,
         }),
       });
