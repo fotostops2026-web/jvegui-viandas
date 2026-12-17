@@ -33,7 +33,7 @@ export default function HomePage() {
             <span>👩🏻‍🦱 Julieta Vega</span>
           </div>
           <a href="#catalogo" className="btn-accent inline-block text-base px-8 py-3">
-            Ver menú →
+            Ver menú y hacer mi pedido →
           </a>
         </div>
       </section>
