@@ -7,35 +7,37 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
       <Header />
       <CartSidebar />
       <main>{children}</main>
-      <footer id="contacto" className="bg-primary text-cream py-10 mt-20">
-        <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between gap-6">
+      <footer id="contacto" className="bg-primary text-cream mt-8">
+        <div className="max-w-6xl mx-auto px-4 py-14 grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
           <div>
-            <h3 className="font-heading text-xl font-bold mb-2">JVEGUI Viandas Saludables</h3>
-            <p className="text-secondary text-sm">Comida casera, saludable y rica.</p>
+            <h3 className="font-heading text-2xl font-bold">JVEGUI</h3>
+            <p className="text-secondary text-sm mt-1">Viandas saludables · tartas y más</p>
+            <p className="text-cream/60 text-sm mt-4 max-w-xs">
+              Comida casera pensada por una nutricionista. Envíos en CABA, todo llega freezado.
+            </p>
           </div>
           <div>
-            <p className="text-sm font-semibold text-secondary mb-2">Contacto</p>
-            <a
-              href="https://wa.me/5491140721819"
-              target="_blank"
-              rel="noreferrer"
-              className="text-cream hover:text-secondary text-sm transition-colors block mb-2"
-            >
-              📱 +54 9 11 4072-1819
+            <p className="text-xs font-bold tracking-[0.2em] uppercase text-secondary mb-4">Contacto</p>
+            <a href="https://wa.me/5491140721819" target="_blank" rel="noreferrer"
+              className="block text-sm text-cream/90 hover:text-secondary transition-colors mb-2">
+              WhatsApp · +54 9 11 4072-1819
             </a>
-            <a
-              href="https://instagram.com/jvegui"
-              target="_blank"
-              rel="noreferrer"
-              className="text-cream hover:text-secondary text-sm transition-colors flex items-center gap-1.5"
-            >
-              📸 @jvegui
+            <a href="https://instagram.com/jvegui" target="_blank" rel="noreferrer"
+              className="block text-sm text-cream/90 hover:text-secondary transition-colors">
+              Instagram · @jvegui
             </a>
+          </div>
+          <div>
+            <p className="text-xs font-bold tracking-[0.2em] uppercase text-secondary mb-4">Pedidos</p>
+            <a href="#catalogo" className="block text-sm text-cream/90 hover:text-secondary transition-colors mb-2">Ver el menú</a>
+            <a href="#como-funciona" className="block text-sm text-cream/90 hover:text-secondary transition-colors">Cómo funciona</a>
           </div>
         </div>
-        <p className="text-center text-secondary/60 text-xs mt-8">
-          © {new Date().getFullYear()} JVEGUI Viandas Saludables — Todos los derechos reservados
-        </p>
+        <div className="border-t border-white/10">
+          <p className="max-w-6xl mx-auto px-4 py-5 text-xs text-cream/50">
+            © {new Date().getFullYear()} JVEGUI Viandas Saludables
+          </p>
+        </div>
       </footer>
     </>
   );

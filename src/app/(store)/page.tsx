@@ -1,77 +1,101 @@
 import ProductGrid from "@/components/products/ProductGrid";
 import Image from "next/image";
+import { FiTruck, FiThermometer, FiAward, FiArrowRight } from "react-icons/fi";
+import { FaWhatsapp } from "react-icons/fa";
+
+const HIGHLIGHTS = [
+  { icon: FiAward, title: "Pensadas por una nutricionista", text: "Recetas equilibradas, Nutrición UBA" },
+  { icon: FiThermometer, title: "Llegan freezadas", text: "Las guardás y las calentás cuando quieras" },
+  { icon: FiTruck, title: "Envíos en CABA", text: "Coordinamos día y horario con vos" },
+];
+
+const STEPS = [
+  { n: "01", title: "Armá tu pedido", text: "Elegí viandas, tartas o un pack desde el menú." },
+  { n: "02", title: "Lo confirmamos", text: "Te escribimos por WhatsApp para coordinar la entrega." },
+  { n: "03", title: "Lo recibís", text: "Llega freezado, listo para calentar y disfrutar." },
+];
 
 export default function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative bg-gradient-to-br from-primary to-primary-light text-cream py-20 px-4 text-center overflow-hidden">
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_20%_80%,_#B8CC8A_0%,_transparent_50%)]" />
-        <div className="relative max-w-3xl mx-auto flex flex-col items-center">
-          {/* Logo grande en el hero */}
-          <Image
-            src="/logo.jpeg"
-            alt="JVEGUI Viandas Saludables"
-            width={180}
-            height={180}
-            className="w-36 md:w-44 h-auto object-contain mb-6 drop-shadow-lg"
-            priority
-          />
-          <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-4">
-            Viandas saludables
-            <br />
-            <span className="text-secondary">tartas y más...</span>
-          </h1>
-          <p className="text-cream/80 text-lg mb-1 max-w-xl mx-auto">
-            Platos que resuelven tus comidas diarias. Envíos a CABA.
-          </p>
-          <p className="text-cream/60 text-sm mb-4 max-w-xl mx-auto">
-            Las comidas son enviadas freezadas.
-          </p>
-          <div className="flex items-center justify-center gap-6 mb-8 text-cream/90 text-sm font-semibold">
-            <span>🍎 Nutrición UBA</span>
-            <span>👩🏻‍🦱 Julieta Vega</span>
+      <section className="relative overflow-hidden bg-primary text-cream">
+        <div className="absolute -right-32 -top-32 w-[28rem] h-[28rem] rounded-full bg-primary-light/60 blur-3xl" />
+        <div className="absolute -left-24 bottom-0 w-80 h-80 rounded-full bg-secondary/10 blur-3xl" />
+
+        <div className="relative max-w-6xl mx-auto px-4 py-16 md:py-24 grid md:grid-cols-[1.2fr_1fr] gap-12 items-center">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full border border-cream/20 bg-white/5 px-4 py-1.5 text-xs font-semibold tracking-wide uppercase text-secondary">
+              Julieta Vega · Nutrición UBA
+            </p>
+            <h1 className="font-heading text-4xl md:text-6xl font-bold leading-[1.05] mt-6">
+              Comida casera y saludable,
+              <span className="block text-secondary italic font-semibold">lista en tu freezer.</span>
+            </h1>
+            <p className="text-cream/75 text-lg mt-6 max-w-lg">
+              Viandas y tartas que resuelven tus comidas de la semana. Elegís, te las enviamos
+              y las calentás cuando quieras.
+            </p>
+            <div className="flex flex-wrap gap-3 mt-8">
+              <a href="#catalogo" className="btn-accent inline-flex items-center gap-2 text-base px-7 py-3 shadow-lg shadow-black/10">
+                Ver el menú <FiArrowRight />
+              </a>
+              <a
+                href="https://wa.me/5491140721819"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-cream/30 px-7 py-3 font-semibold text-cream hover:bg-white/10 transition-colors"
+              >
+                <FaWhatsapp className="w-5 h-5" /> Consultanos
+              </a>
+            </div>
           </div>
-          <a href="#catalogo" className="btn-accent inline-block text-base px-8 py-3">
-            Ver menú y hacer mi pedido →
-          </a>
+
+          <div className="relative hidden md:flex justify-center">
+            <div className="absolute inset-6 rounded-[2.5rem] bg-secondary/20 rotate-6" />
+            <div className="relative rounded-[2.5rem] bg-cream p-10 shadow-2xl shadow-black/20">
+              <Image src="/logo.jpeg" alt="JVEGUI Viandas Saludables" width={260} height={260} className="w-60 h-auto" priority />
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Cómo funciona */}
-      <section id="como-funciona" className="bg-white py-12 px-4">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {[
-            {
-              icon: "💬",
-              title: "Hacé tu pedido",
-              text: "Elegís lo que querés y nos llega por WhatsApp",
-            },
-            {
-              icon: "✅",
-              title: "Te confirmamos",
-              text: "Coordinamos la entrega según tu horario y zona",
-            },
-            {
-              icon: "🎉",
-              title: "¡Listo!",
-              text: "Recibís tus viandas listas para calentar y disfrutar",
-            },
-          ].map((feature) => (
-            <div key={feature.title} className="flex flex-col items-center text-center gap-3 p-6 rounded-2xl bg-cream/60">
-              <div className="w-14 h-14 rounded-full bg-secondary/30 flex items-center justify-center text-2xl">
-                {feature.icon}
+      {/* Diferenciales */}
+      <section className="bg-white border-b border-secondary/30">
+        <div className="max-w-6xl mx-auto px-4 py-8 grid sm:grid-cols-3 gap-6">
+          {HIGHLIGHTS.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="flex items-start gap-4">
+              <div className="w-11 h-11 rounded-xl bg-secondary/25 text-primary flex items-center justify-center shrink-0">
+                <Icon className="w-5 h-5" />
               </div>
-              <h3 className="font-heading text-lg font-bold text-primary">{feature.title}</h3>
-              <p className="text-sm text-gray-500">{feature.text}</p>
+              <div>
+                <p className="font-semibold text-gray-800">{title}</p>
+                <p className="text-sm text-gray-500">{text}</p>
+              </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Menú de productos */}
+      {/* Menú */}
       <ProductGrid />
 
+      {/* Cómo funciona */}
+      <section id="como-funciona" className="max-w-6xl mx-auto px-4 py-20">
+        <div className="text-center mb-12">
+          <p className="text-xs font-bold tracking-[0.2em] uppercase text-accent">Así de simple</p>
+          <h2 className="font-heading text-3xl md:text-4xl font-bold text-primary mt-2">¿Cómo funciona?</h2>
+        </div>
+        <div className="grid md:grid-cols-3 gap-6">
+          {STEPS.map((s) => (
+            <div key={s.n} className="relative rounded-3xl bg-white p-8 shadow-sm">
+              <span className="font-heading text-5xl font-bold text-secondary/70">{s.n}</span>
+              <h3 className="font-heading text-xl font-bold text-primary mt-4">{s.title}</h3>
+              <p className="text-gray-500 mt-2">{s.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </>
   );
 }

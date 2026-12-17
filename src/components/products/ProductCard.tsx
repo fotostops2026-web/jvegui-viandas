@@ -5,15 +5,13 @@ import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/promos";
 import Image from "next/image";
 import { useState } from "react";
-import { FiShoppingCart, FiCheck } from "react-icons/fi";
+import { FiPlus, FiCheck } from "react-icons/fi";
 import toast from "react-hot-toast";
 import PackSelectorModal from "./PackSelectorModal";
 
-interface ProductCardProps {
-  product: Product;
-}
+const SIZE_LABEL: Record<string, string> = { chica: "Chica", mediana: "Mediana", grande: "Grande", unico: "Única" };
 
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
   const sizes = Object.entries(product.prices) as [ProductSize, number][];
   const [selectedSize, setSelectedSize] = useState<ProductSize>(sizes[0]?.[0]);
@@ -27,102 +25,56 @@ export default function ProductCard({ product }: ProductCardProps) {
     if (isPack) { setShowPackModal(true); return; }
     addItem({ productId: product.id, name: product.name, size: selectedSize, qty: 1, unitPrice: selectedPrice });
     setAdded(true);
-    toast.success(`${product.name} agregado ✓`);
+    toast.success(`${product.name} agregado`);
     setTimeout(() => setAdded(false), 1500);
   };
 
-  /* ── Con imagen: tarjeta completa ── */
-  if (product.imageUrl) {
-    return (
-      <>
-        <article className="card flex flex-col overflow-hidden group">
-          <div className="relative h-60 bg-secondary/10 overflow-hidden">
-            <Image
-              src={product.imageUrl}
-              alt={product.name}
-              fill
-              className="object-contain p-2 group-hover:scale-105 transition-transform duration-500"
-              sizes="(max-width: 768px) 100vw, 33vw"
-            />
-            <span className="absolute top-2 left-2 badge bg-primary/90 text-cream">{product.category}</span>
-            {isPack && (
-              <span className="absolute top-2 right-2 badge bg-accent text-white">Personalizable</span>
-            )}
-          </div>
-
-          <div className="flex flex-col flex-1 p-4 gap-3">
-            <div>
-              <h3 className="font-heading text-lg font-bold text-primary leading-tight">{product.name}</h3>
-              {product.description && (
-                <p className="text-sm text-gray-500 mt-1 line-clamp-2">{product.description}</p>
-              )}
-            </div>
-
-            {!isPack && sizes.length > 1 && (
-              <div className="flex flex-wrap gap-2">
-                {sizes.map(([size, price]) => (
-                  <button key={size} onClick={() => setSelectedSize(size)}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold border-2 transition-all
-                      ${selectedSize === size ? "border-primary bg-primary text-cream" : "border-gray-200 hover:border-primary/50 text-gray-600"}`}>
-                    {size.charAt(0).toUpperCase() + size.slice(1)} — {formatPrice(price)}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="flex items-center justify-between mt-auto pt-2">
-              <span className="font-heading text-xl font-bold text-primary">{formatPrice(selectedPrice)}</span>
-              <button onClick={handleAdd}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200
-                  ${added ? "bg-green-600 text-white" : "bg-primary text-cream hover:bg-primary-light"}`}>
-                {added ? <FiCheck className="w-4 h-4" /> : <FiShoppingCart className="w-4 h-4" />}
-                {added ? "Agregado" : isPack ? "Armar pack" : "Agregar"}
-              </button>
-            </div>
-          </div>
-        </article>
-
-        {showPackModal && <PackSelectorModal pack={product} onClose={() => setShowPackModal(false)} />}
-      </>
-    );
-  }
-
-  /* ── Sin imagen: fila de lista ── */
   return (
     <>
-      <article className="card px-4 py-3 flex items-center gap-4">
-        {/* Nombre y descripción */}
-        <div className="flex-1 min-w-0">
-          <h3 className="font-heading font-bold text-primary leading-tight">{product.name}</h3>
-          {product.description && (
-            <p className="text-xs text-gray-400 mt-0.5 line-clamp-1">{product.description}</p>
-          )}
-          {/* Selector de tamaño inline */}
-          {!isPack && sizes.length > 1 && (
-            <div className="flex flex-wrap gap-1.5 mt-2">
-              {sizes.map(([size, price]) => (
-                <button key={size} onClick={() => setSelectedSize(size)}
-                  className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border-2 transition-all
-                    ${selectedSize === size ? "border-primary bg-primary text-cream" : "border-gray-200 hover:border-primary/50 text-gray-600"}`}>
-                  {size.charAt(0).toUpperCase() + size.slice(1)} — {formatPrice(price)}
-                </button>
-              ))}
+      <article className="group flex gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/[0.03] hover:shadow-md hover:ring-primary/20 transition-all">
+        {product.imageUrl && (
+          <div className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 overflow-hidden rounded-xl bg-secondary/10">
+            <Image src={product.imageUrl} alt={product.name} fill sizes="112px" className="object-cover group-hover:scale-105 transition-transform duration-500" />
+          </div>
+        )}
+
+        <div className="flex-1 min-w-0 flex flex-col">
+          <div className="flex items-start justify-between gap-3">
+            <h4 className="font-heading text-lg font-bold text-gray-900 leading-snug">{product.name}</h4>
+            {isPack && <span className="badge bg-accent/10 text-accent shrink-0">A elección</span>}
+          </div>
+          {product.description && <p className="text-sm text-gray-500 mt-1 line-clamp-2">{product.description}</p>}
+
+          <div className="mt-auto pt-3 flex items-end justify-between gap-3">
+            <div>
+              {!isPack && sizes.length > 1 ? (
+                <div className="inline-flex rounded-full bg-cream p-0.5">
+                  {sizes.map(([size]) => (
+                    <button
+                      key={size}
+                      onClick={() => setSelectedSize(size)}
+                      className={`px-3 py-1 rounded-full text-xs font-semibold transition-all
+                        ${selectedSize === size ? "bg-white text-primary shadow-sm" : "text-gray-500 hover:text-primary"}`}
+                    >
+                      {SIZE_LABEL[size] ?? size}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              <p className="font-heading text-xl font-bold text-primary mt-1.5">{formatPrice(selectedPrice)}</p>
             </div>
-          )}
+
+            <button
+              onClick={handleAdd}
+              aria-label={isPack ? `Armar ${product.name}` : `Agregar ${product.name}`}
+              className={`flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold transition-all shrink-0
+                ${added ? "bg-green-600 text-white" : "bg-primary text-cream hover:bg-primary-light"}`}
+            >
+              {added ? <FiCheck className="w-4 h-4" /> : <FiPlus className="w-4 h-4" />}
+              {added ? "Listo" : isPack ? "Armar" : "Agregar"}
+            </button>
+          </div>
         </div>
-
-        {/* Precio */}
-        <span className="font-heading font-bold text-primary text-lg whitespace-nowrap shrink-0">
-          {sizes.length === 1 ? formatPrice(selectedPrice) : ""}
-        </span>
-
-        {/* Botón */}
-        <button onClick={handleAdd}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold transition-all duration-200 shrink-0
-            ${added ? "bg-green-600 text-white" : "bg-primary text-cream hover:bg-primary-light"}`}>
-          {added ? <FiCheck className="w-4 h-4" /> : <FiShoppingCart className="w-4 h-4" />}
-          {added ? "✓" : isPack ? "Armar" : "Agregar"}
-        </button>
       </article>
 
       {showPackModal && <PackSelectorModal pack={product} onClose={() => setShowPackModal(false)} />}
