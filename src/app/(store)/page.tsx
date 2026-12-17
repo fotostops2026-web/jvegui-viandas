@@ -1,4 +1,5 @@
 import ProductGrid from "@/components/products/ProductGrid";
+import Maintenance from "@/components/Maintenance";
 import Image from "next/image";
 import { FiTruck, FiThermometer, FiAward, FiArrowRight } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
@@ -15,7 +16,12 @@ const STEPS = [
   { n: "03", title: "Lo recibís", text: "Llega freezado, listo para calentar y disfrutar." },
 ];
 
+// true = la home muestra el cartel de mantenimiento; false = la tienda normal
+const MAINTENANCE = true;
+
 export default function HomePage() {
+  if (MAINTENANCE) return <Maintenance />;
+
   return (
     <>
       {/* Hero */}

@@ -16,6 +16,9 @@ const config: Config = {
         accent: "#C96B5A",
         "accent-light": "#d98070",
       },
+      keyframes: {
+        swing: { "0%, 100%": { transform: "rotate(4deg)" }, "50%": { transform: "rotate(-4deg)" } },
+      },
       fontFamily: {
         heading: ["var(--font-playfair)", "serif"],
         body: ["var(--font-quicksand)", "sans-serif"],
