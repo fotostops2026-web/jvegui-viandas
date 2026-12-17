@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/requireAdmin";
 
 // GET /api/promos — promos activas (para aplicar en carrito)
 export async function GET() {
@@ -15,6 +16,8 @@ export async function GET() {
 
 // POST /api/promos — crear promo
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const body = await req.json();
   const { name, description, condition, discount, active } = body;
 

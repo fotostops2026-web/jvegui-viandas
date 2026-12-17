@@ -3,10 +3,13 @@ import { NextRequest, NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/requireAdmin";
 import { notifyGoogleSheets } from "@/lib/sheets";
 
 // GET /api/orders — lista de pedidos (admin)
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const { searchParams } = new URL(req.url);
   const status = searchParams.get("status");
   const from = searchParams.get("from");

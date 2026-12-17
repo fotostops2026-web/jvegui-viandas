@@ -90,3 +90,10 @@ enum OrderStatus {
   DELIVERED     // Entregado
   CANCELLED     // Cancelado
 }
+
+// Ajustes internos de la app (ej: qué versión de prisma/precios.json ya se aplicó)
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

@@ -4,11 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { FiShoppingBag, FiPackage, FiTag, FiLogOut, FiHome, FiMenu, FiX } from "react-icons/fi";
+import { FiShoppingBag, FiPackage, FiTag, FiLogOut, FiHome, FiMenu, FiX, FiDollarSign } from "react-icons/fi";
 
 const NAV = [
   { href: "/admin", label: "Pedidos", icon: FiShoppingBag, exact: true },
   { href: "/admin/products", label: "Productos", icon: FiPackage },
+  { href: "/admin/precios", label: "Precios", icon: FiDollarSign },
   { href: "/admin/promos", label: "Promos", icon: FiTag },
 ];
 
