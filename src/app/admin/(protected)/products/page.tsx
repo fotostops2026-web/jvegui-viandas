@@ -7,6 +7,12 @@ import Image from "next/image";
 import { FiPlus, FiEdit2, FiEyeOff, FiEye, FiTrash2, FiMenu } from "react-icons/fi";
 import toast from "react-hot-toast";
 import ProductForm from "@/components/admin/ProductForm";
+import { SECTION_KEYS } from "@/lib/menu";
+
+// Grupo del listado: las viandas se separan por línea
+function groupKey(p: Product): string {
+  return p.category === "Viandas" && p.section ? `Viandas · ${p.section}` : p.category;
+}
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -52,7 +58,7 @@ export default function AdminProductsPage() {
     if (!dragItem.current || !dragOverItem.current || dragItem.current === dragOverItem.current) return;
 
     const catItems = products
-      .filter(p => p.category === cat && p.available)
+      .filter(p => groupKey(p) === cat && p.available)
       .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 
     const fromIdx = catItems.findIndex(p => p.id === dragItem.current);
@@ -97,12 +103,12 @@ export default function AdminProductsPage() {
     return vals.length ? formatPrice(Math.min(...vals)) : "-";
   };
 
-  const CATEGORIES = ["Packs", "Tartas", "Viandas", "Extras", "Otro"];
+  const CATEGORIES = ["Packs", ...SECTION_KEYS.map((k) => `Viandas · ${k}`), "Viandas", "Tartas", "Extras", "Otro"];
 
   const grouped = CATEGORIES.map(cat => ({
     cat,
     items: products
-      .filter(p => p.category === cat)
+      .filter(p => groupKey(p) === cat)
       .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)),
   })).filter(g => g.items.length > 0);
 
@@ -167,7 +173,7 @@ export default function AdminProductsPage() {
                           <Image src={product.imageUrl} alt={product.name} fill className="object-cover" />
                         </div>
                       )}
-                      <span className="flex-1 font-semibold text-sm text-gray-800">{product.name}</span>
+                      <span className="flex-1 font-semibold text-sm text-gray-800">{product.name}{product.section && <span className="text-xs text-accent ml-2">{product.section}</span>}</span>
                       <span className="text-primary font-bold text-sm shrink-0">{mainPrice(product.prices as ProductPrices)}</span>
                     </div>
                   ) : (
@@ -188,6 +194,11 @@ export default function AdminProductsPage() {
                       </div>
                       <div className="p-4 flex-1 flex flex-col gap-2">
                         <h3 className="font-semibold text-gray-800">{product.name}</h3>
+                        {(product.section || (product.options?.length ?? 0) > 0) && (
+                          <p className="text-xs text-accent font-semibold">
+                            {[product.section, product.options?.length ? `${product.options.length} opciones` : null].filter(Boolean).join(" · ")}
+                          </p>
+                        )}
                         <p className="text-xs text-gray-500 line-clamp-2 flex-1">{product.description}</p>
                         <p className="text-primary font-bold text-sm">desde {mainPrice(product.prices as ProductPrices)}</p>
                         <div className="flex gap-2 mt-2">

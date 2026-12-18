@@ -8,6 +8,7 @@ import { useState } from "react";
 import { FiPlus, FiCheck } from "react-icons/fi";
 import toast from "react-hot-toast";
 import PackSelectorModal from "./PackSelectorModal";
+import { cartItemName } from "@/lib/menu";
 
 const SIZE_LABEL: Record<string, string> = { chica: "Chica", mediana: "Mediana", grande: "Grande", unico: "Única" };
 
@@ -17,15 +18,18 @@ export default function ProductCard({ product }: { product: Product }) {
   const [selectedSize, setSelectedSize] = useState<ProductSize>(sizes[0]?.[0]);
   const [added, setAdded] = useState(false);
   const [showPackModal, setShowPackModal] = useState(false);
+  const options = product.options ?? [];
+  const [option, setOption] = useState<string | null>(options[0] ?? null);
 
   const isPack = product.category === "Packs" || product.category === "Combos";
   const selectedPrice = product.prices[selectedSize] ?? 0;
 
   const handleAdd = () => {
     if (isPack) { setShowPackModal(true); return; }
-    addItem({ productId: product.id, name: product.name, size: selectedSize, qty: 1, unitPrice: selectedPrice });
+    const name = cartItemName(product.name, product.section, option);
+    addItem({ productId: product.id, name, size: selectedSize, qty: 1, unitPrice: selectedPrice });
     setAdded(true);
-    toast.success(`${product.name} agregado`);
+    toast.success(`${name} agregado`);
     setTimeout(() => setAdded(false), 1500);
   };
 
@@ -44,6 +48,21 @@ export default function ProductCard({ product }: { product: Product }) {
             {isPack && <span className="badge bg-accent/10 text-accent shrink-0">A elección</span>}
           </div>
           {product.description && <p className="text-sm text-gray-500 mt-1 line-clamp-2">{product.description}</p>}
+
+          {options.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 mt-3">
+              {options.map((o) => (
+                <button
+                  key={o}
+                  onClick={() => setOption(o)}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border transition-all
+                    ${option === o ? "border-primary bg-primary text-cream" : "border-gray-200 text-gray-600 hover:border-primary/50"}`}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="mt-auto pt-3 flex items-end justify-between gap-3">
             <div>

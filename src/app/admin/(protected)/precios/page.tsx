@@ -165,6 +165,7 @@ export default function AdminPricesPage() {
                     >
                       <td className="px-4 py-2 font-semibold text-gray-800">
                         {p.name}
+                        {p.section && <span className="ml-2 text-xs font-semibold text-accent">{p.section}</span>}
                         {!p.available && <span className="ml-2 badge bg-gray-100 text-gray-500">Archivado</span>}
                       </td>
                       {SIZES.map((s) => (

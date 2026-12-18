@@ -69,15 +69,17 @@ async function main() {
     const products = await prisma.product.findMany();
     const byName = new Map<string, typeof products>();
     for (const p of products) {
-      const key = normalizeName(p.name);
-      byName.set(key, [...(byName.get(key) ?? []), p]);
+      // Se puede nombrar como "Nombre" o, si se repite en varias líneas, "Nombre (Línea)"
+      const keys = [normalizeName(p.name)];
+      if (p.section) keys.push(normalizeName(`${p.name} (${p.section})`));
+      for (const key of keys) byName.set(key, [...(byName.get(key) ?? []), p]);
     }
 
     const missing = names.filter((n) => !byName.has(normalizeName(n)));
     const duplicated = names.filter((n) => (byName.get(normalizeName(n))?.length ?? 0) > 1);
     if (missing.length || duplicated.length) {
       if (missing.length) console.error(`[precios] No encontré estos productos: ${missing.join(" | ")}`);
-      if (duplicated.length) console.error(`[precios] Hay más de un producto con este nombre: ${duplicated.join(" | ")}`);
+      if (duplicated.length) console.error(`[precios] Hay más de un producto con este nombre (agregá la línea, ej: "Nombre (Saludables)"): ${duplicated.join(" | ")}`);
       console.error("[precios] No se aplicó ningún precio.");
       process.exit(1);
     }

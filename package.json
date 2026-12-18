@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma db push --accept-data-loss --skip-generate && prisma generate && tsx prisma/sync-prices.ts && next build",
+    "build": "prisma db push --accept-data-loss --skip-generate && prisma generate && tsx prisma/data-migrations.ts && tsx prisma/sync-prices.ts && next build",
     "start": "next start",
     "lint": "next lint",
     "db:push": "prisma db push",

@@ -17,6 +17,10 @@ model Product {
   category    String
   // prices almacena { chica?: number, mediana?: number, grande?: number }
   prices      Json
+  // Línea de viandas (ej: "Masa muscular", "Saludables", "Hipocalóricas"); null = sin línea
+  section     String?
+  // Variantes a elegir al comprar (ej: puré de calabaza / papa / mixto)
+  options     String[] @default([])
   imageUrl    String?
   available   Boolean  @default(true)
   sortOrder   Int      @default(0)

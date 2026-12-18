@@ -15,6 +15,8 @@ export interface Product {
   description: string;
   category: string;
   prices: ProductPrices;
+  section?: string | null;
+  options?: string[];
   imageUrl: string | null;
   available: boolean;
   sortOrder?: number;

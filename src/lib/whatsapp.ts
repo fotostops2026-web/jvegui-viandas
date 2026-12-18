@@ -22,7 +22,8 @@ export function buildWhatsAppMessage(
 
   for (const item of items) {
     const subtotalItem = item.unitPrice * item.qty;
-    lines.push(`  • ${item.name} (${item.size}) x${item.qty} = ${formatPrice(subtotalItem)}`);
+    const size = item.size && item.size !== "unico" ? ` (${item.size})` : "";
+    lines.push(`  • ${item.name}${size} x${item.qty} = ${formatPrice(subtotalItem)}`);
   }
 
   lines.push("");

@@ -26,14 +26,23 @@ export async function POST(req: NextRequest) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const body = await req.json();
-  const { name, description, category, prices, imageUrl, available } = body;
+  const { name, description, category, section, options, prices, imageUrl, available } = body;
 
-  if (!name || !description || !category || !prices) {
+  if (!name || !category || !prices) {
     return NextResponse.json({ error: "Faltan campos obligatorios" }, { status: 400 });
   }
 
   const product = await prisma.product.create({
-    data: { name, description, category, prices, imageUrl, available: available ?? true },
+    data: {
+      name,
+      description: description ?? "",
+      category,
+      section: section || null,
+      options: Array.isArray(options) ? options : [],
+      prices,
+      imageUrl,
+      available: available ?? true,
+    },
   });
 
   return NextResponse.json(product, { status: 201 });

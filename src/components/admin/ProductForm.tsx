@@ -5,6 +5,7 @@ import { useState, useRef } from "react";
 import toast from "react-hot-toast";
 import Image from "next/image";
 import { FiUpload } from "react-icons/fi";
+import { SECTION_KEYS } from "@/lib/menu";
 
 const CATEGORIES = ["Tartas", "Viandas", "Packs", "Extras", "Otro"];
 
@@ -21,6 +22,8 @@ export default function ProductForm({ initialData, onSave, onCancel }: ProductFo
   const [prices, setPrices] = useState<ProductPrices>(
     (initialData?.prices as ProductPrices) ?? { chica: undefined, mediana: undefined, grande: undefined }
   );
+  const [section, setSection] = useState(initialData?.section ?? "");
+  const [optionsText, setOptionsText] = useState((initialData?.options ?? []).join(", "));
   const [available, setAvailable] = useState(initialData?.available ?? true);
   const [imageUrl, setImageUrl] = useState(initialData?.imageUrl ?? "");
   const [uploading, setUploading] = useState(false);
@@ -55,7 +58,7 @@ export default function ProductForm({ initialData, onSave, onCancel }: ProductFo
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !description) return toast.error("Completá nombre y descripción");
+    if (!name.trim()) return toast.error("Completá el nombre");
 
     const cleanPrices: ProductPrices = {};
     if (prices.chica) cleanPrices.chica = Number(prices.chica);
@@ -75,7 +78,16 @@ export default function ProductForm({ initialData, onSave, onCancel }: ProductFo
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, description, category, prices: cleanPrices, imageUrl: imageUrl || null, available }),
+        body: JSON.stringify({
+          name: name.trim(),
+          description: description.trim(),
+          category,
+          section: category === "Viandas" && section ? section : null,
+          options: optionsText.split(",").map((o) => o.trim()).filter(Boolean),
+          prices: cleanPrices,
+          imageUrl: imageUrl || null,
+          available,
+        }),
       });
 
       if (!res.ok) throw new Error();
@@ -107,15 +119,34 @@ export default function ProductForm({ initialData, onSave, onCancel }: ProductFo
         </div>
       </div>
 
+      {category === "Viandas" && (
+        <div>
+          <label className="label">Línea</label>
+          <select value={section} onChange={(e) => setSection(e.target.value)} className="input-field">
+            <option value="">Sin línea</option>
+            {SECTION_KEYS.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </div>
+      )}
+
       <div>
-        <label className="label">Descripción *</label>
+        <label className="label">Opciones para elegir (opcional, separadas por coma)</label>
+        <input
+          value={optionsText}
+          onChange={(e) => setOptionsText(e.target.value)}
+          className="input-field"
+          placeholder="Puré de calabaza, Puré de papa, Puré mixto"
+        />
+      </div>
+
+      <div>
+        <label className="label">Descripción</label>
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           className="input-field"
           rows={3}
           placeholder="Describí el producto, ingredientes, etc."
-          required
         />
       </div>
 

@@ -1,4 +1,4 @@
 {
-  "_como_usar": "Precios por producto. El nombre tiene que coincidir con el del panel admin (no importan mayúsculas ni tildes). Tamaños: chica, mediana, grande, unico. Un tamaño en null se quita. Los productos que no estén acá no se tocan. Se aplica solo cuando este archivo cambia, así no pisa lo editado a mano en /admin.",
+  "_como_usar": "Precios por producto. El nombre tiene que coincidir con el del panel admin (no importan mayúsculas ni tildes). Si el nombre se repite en varias líneas de viandas, agregá la línea entre paréntesis, ej: \"Wok de pollo con arroz y vegetales (Masa muscular)\". Tamaños: chica, mediana, grande, unico. Un tamaño en null se quita. Los productos que no estén acá no se tocan. Se aplica solo cuando este archivo cambia, así no pisa lo editado a mano en /admin.",
   "productos": {}
 }

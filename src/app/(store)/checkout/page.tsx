@@ -349,9 +349,9 @@ export default function CheckoutPage() {
             <h2 className="font-heading text-xl font-bold text-primary mb-4">Resumen del pedido</h2>
             <div className="space-y-3">
               {items.map((item) => (
-                <div key={`${item.productId}-${item.size}`} className="flex justify-between text-sm">
+                <div key={`${item.productId}-${item.size}-${item.name}`} className="flex justify-between text-sm">
                   <span className="text-gray-600">
-                    {item.name} ({item.size}) × {item.qty}
+                    {item.name}{item.size !== "unico" ? ` (${item.size})` : ""} × {item.qty}
                   </span>
                   <span className="font-semibold">{formatPrice(item.unitPrice * item.qty)}</span>
                 </div>

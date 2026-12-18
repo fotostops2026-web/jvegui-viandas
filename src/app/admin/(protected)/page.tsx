@@ -328,7 +328,7 @@ export default function AdminOrdersPage() {
                     <li key={idx} className="py-2 flex justify-between gap-2">
                       <span>
                         {item.name}
-                        {item.size ? ` (${item.size})` : ""} x{item.qty}
+                        {item.size && item.size !== "unico" ? ` (${item.size})` : ""} x{item.qty}
                       </span>
                       {item.unitPrice != null && (
                         <span className="text-gray-500 whitespace-nowrap">

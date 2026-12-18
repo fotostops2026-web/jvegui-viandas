@@ -17,7 +17,7 @@ const STEPS = [
 ];
 
 // true = la home muestra el cartel de mantenimiento; false = la tienda normal
-const MAINTENANCE = true;
+const MAINTENANCE = false;
 
 export default function HomePage() {
   if (MAINTENANCE) return <Maintenance />;

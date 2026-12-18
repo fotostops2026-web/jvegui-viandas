@@ -1,9 +1,9 @@
 "use client";
 
-import { useCart } from "@/context/CartContext";
+import { useCart, cartLineKey } from "@/context/CartContext";
 import { FiX, FiTrash2, FiMinus, FiPlus, FiShoppingBag } from "react-icons/fi";
 import { formatPrice, applyPromos } from "@/lib/promos";
-import { ProductSize, Promo } from "@/types";
+import { Promo } from "@/types";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -59,23 +59,23 @@ export default function CartSidebar() {
             </div>
           ) : (
             items.map((item) => (
-              <div key={`${item.productId}-${item.size}`} className="bg-white rounded-xl p-3 flex items-center gap-3">
+              <div key={cartLineKey(item)} className="bg-white rounded-xl p-3 flex items-center gap-3">
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm truncate">{item.name}</p>
-                  <p className="text-xs text-gray-500 capitalize">{item.size} · {formatPrice(item.unitPrice)} c/u</p>
+                  <p className="font-semibold text-sm line-clamp-3">{item.name}</p>
+                  <p className="text-xs text-gray-500 capitalize">{item.size !== "unico" && `${item.size} · `}{formatPrice(item.unitPrice)} c/u</p>
                 </div>
 
                 {/* Controles de cantidad */}
                 <div className="flex items-center gap-1">
                   <button
-                    onClick={() => updateQty(item.productId, item.size as ProductSize, item.qty - 1)}
+                    onClick={() => updateQty(cartLineKey(item), item.qty - 1)}
                     className="w-6 h-6 rounded-full bg-secondary/40 hover:bg-secondary flex items-center justify-center"
                   >
                     <FiMinus className="w-3 h-3" />
                   </button>
                   <span className="w-6 text-center text-sm font-bold">{item.qty}</span>
                   <button
-                    onClick={() => updateQty(item.productId, item.size as ProductSize, item.qty + 1)}
+                    onClick={() => updateQty(cartLineKey(item), item.qty + 1)}
                     className="w-6 h-6 rounded-full bg-secondary/40 hover:bg-secondary flex items-center justify-center"
                   >
                     <FiPlus className="w-3 h-3" />
@@ -87,7 +87,7 @@ export default function CartSidebar() {
                 </div>
 
                 <button
-                  onClick={() => removeItem(item.productId, item.size as ProductSize)}
+                  onClick={() => removeItem(cartLineKey(item))}
                   className="text-gray-300 hover:text-accent transition-colors"
                 >
                   <FiTrash2 className="w-4 h-4" />
